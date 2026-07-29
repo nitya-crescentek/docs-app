@@ -1,0 +1,64 @@
+---
+title: Hooks and filters reference
+description: The actions and filters exposed by CodeSocials plugins, with signatures and examples.
+type: reference
+product: All plugins
+order: 2
+tags: [developers, php, hooks]
+date: 2026-07-24
+updated: 2026-07-26
+---
+
+Every CodeSocials plugin exposes a small, stable set of hooks so you can adapt behaviour from
+your theme's `functions.php` or a site-specific plugin.
+
+## Filters
+
+### `codesocials_share_networks`
+
+Filters the list of networks before the share bar renders.
+
+```php title="functions.php"
+add_filter( 'codesocials_share_networks', function ( array $networks ): array {
+    unset( $networks['pinterest'] );
+    $networks['whatsapp']['label'] = 'Message us';
+    return $networks;
+} );
+```
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `$networks` | `array` | Keyed by network slug, each with `label`, `url` and `icon` |
+
+### `codesocials_render_position`
+
+Controls where output is injected relative to post content. Accepts `before`, `after` or
+`both`.
+
+```php title="functions.php"
+add_filter( 'codesocials_render_position', fn () => 'after' );
+```
+
+## Actions
+
+### `codesocials_before_render`
+
+Fires immediately before markup is output. Useful for enqueueing your own assets only on pages
+where the plugin actually renders.
+
+```php title="functions.php"
+add_action( 'codesocials_before_render', function ( string $context ): void {
+    if ( 'single' === $context ) {
+        wp_enqueue_style( 'my-share-overrides' );
+    }
+} );
+```
+
+### `codesocials_licence_activated`
+
+Fires once after a licence key is successfully activated. Receives the licence object.
+
+<Callout type="note" title="Stability promise">
+  These hooks follow semantic versioning. Signatures will not change within a major version;
+  anything not listed here is internal and may change in any release.
+</Callout>

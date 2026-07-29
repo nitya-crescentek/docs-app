@@ -1,0 +1,73 @@
+---
+title: Installing a CodeSocials plugin
+description: Upload, activate and license any CodeSocials WordPress plugin in under five minutes.
+type: tutorial
+product: All plugins
+order: 1
+tags: [installation, wordpress, licensing]
+date: 2026-07-22
+updated: 2026-07-27
+---
+
+Every CodeSocials plugin ships as a standard WordPress `.zip` archive and installs the same
+way. This walkthrough covers the upload, the activation and the licence key.
+
+## Before you start
+
+- WordPress 6.0 or newer
+- PHP 7.4 or newer
+- An administrator account on the site
+- The plugin `.zip` and licence key from your purchase email
+
+<Callout type="note" title="Where is my download?">
+  Your purchase email contains both the download link and the licence key. If you cannot find
+  it, request a fresh copy through the contact form and include the email address you ordered
+  with.
+</Callout>
+
+## Upload the plugin
+
+1. In the WordPress admin, go to **Plugins → Add New Plugin**.
+2. Click **Upload Plugin** at the top of the page.
+3. Choose the `.zip` file you downloaded — do not unzip it first.
+4. Click **Install Now** and wait for the confirmation.
+
+## Activate it
+
+Click **Activate Plugin** on the confirmation screen. A **CodeSocials** entry appears in the
+admin sidebar with the plugin's settings underneath it.
+
+If activation fails with a memory error, raise the PHP memory limit in `wp-config.php`:
+
+```php title="wp-config.php"
+define( 'WP_MEMORY_LIMIT', '256M' );
+```
+
+## Add your licence key
+
+The licence unlocks automatic updates and support.
+
+1. Go to **CodeSocials → Licence**.
+2. Paste the key from your purchase email.
+3. Click **Activate licence**.
+
+The status changes to **Active** along with your renewal date.
+
+<Callout type="warning" title="One key, one site">
+  A single-site licence can only be active on one domain at a time. Deactivate the key on the
+  old site before activating it on a new one, otherwise activation is rejected.
+</Callout>
+
+## Verify the install
+
+Load the front end of your site and confirm the plugin's output appears. Then check
+**CodeSocials → Status** — every row should read **OK**. If a row reports a conflict, note the
+plugin it names before contacting support.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| "The uploaded file exceeds upload_max_filesize" | PHP upload cap too low | Raise `upload_max_filesize` or install via SFTP |
+| Settings page is blank | JavaScript conflict with another plugin | Deactivate other plugins one at a time to identify it |
+| Licence says "Invalid" | Key already active elsewhere | Deactivate it on the previous domain first |

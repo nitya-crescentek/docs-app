@@ -1,0 +1,200 @@
+---
+title: Embedding images and video
+description: Every way to put a screenshot, diagram, self-hosted video or YouTube embed into an article — with live examples of each.
+type: tutorial
+order: 3
+tags: [authoring, images, video, media]
+date: 2026-07-29
+updated: 2026-07-29
+---
+
+Media is handled for you: local images are optimised and sized at build time, videos reserve
+their space before they load, and embeds stay responsive. This article shows every option with
+a working example underneath it.
+
+## Where files live
+
+Everything goes in `public/`, and you reference it with a path starting from `/`:
+
+```txt
+public/
+├── images/
+│   └── demo/
+│       ├── plugin-dashboard.png     →  /images/demo/plugin-dashboard.png
+│       └── content-flow.png
+└── videos/
+    └── demo/
+        └── share-buttons-tour.mp4   →  /videos/demo/share-buttons-tour.mp4
+```
+
+Group files in a folder per article or per product. Nothing else needs updating — no imports,
+no registry.
+
+## Images
+
+### The simple way
+
+Standard markdown gets you an optimised image. The build reads the file's real dimensions, so
+the page never jumps around while it loads, and the browser only downloads a size that suits
+the reader's screen.
+
+```md
+![The Share Buttons settings screen](/images/demo/plugin-dashboard.png)
+```
+
+![The Share Buttons settings screen](/images/demo/plugin-dashboard.png)
+
+### Adding a caption
+
+Anything in quotes after the path becomes the caption — this is the markdown *title*
+attribute, and it is the quickest way to label a screenshot.
+
+```md
+![Licence panel](/images/demo/licence-panel.png "An active Pro licence, with the renewal date")
+```
+
+![Licence panel](/images/demo/licence-panel.png "An active Pro licence, with the renewal date")
+
+<Callout type="tip" title="Always write alt text">
+  The square brackets are the alt text — what a screen reader announces and what search engines
+  read. Describe what the image *shows*, not that it is a screenshot. The caption is the visible
+  label underneath, so it can be shorter and more conversational.
+</Callout>
+
+### The `Figure` component
+
+`<Figure>` does the same job when you need more control:
+
+```mdx
+<Figure
+  src="/images/demo/content-flow.png"
+  alt="Content flows from MDX files, through the loader, to prerendered pages on a CDN"
+  caption="How an article becomes a page"
+  frame={false}
+/>
+```
+
+<Figure
+  src="/images/demo/content-flow.png"
+  alt="Content flows from MDX files, through the loader, to prerendered pages on a CDN"
+  caption="How an article becomes a page"
+  frame={false}
+/>
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `src` | — | Path in `public/`, a remote URL, or an imported image |
+| `alt` | `""` | Alt text — write one |
+| `caption` | none | Visible label under the image |
+| `frame` | `true` | `false` drops the border, best for diagrams and transparent PNGs |
+| `priority` | `false` | Set on the *first* image in an article so it loads immediately |
+| `width` / `height` | measured | Only needed for remote images, which can't be measured at build time |
+
+### Sizing and format guidance
+
+- Export screenshots at **twice** their display width — roughly **1600px** wide is right for a
+  full-column image. They are downscaled per device, so bigger sources stay sharp on retina
+  screens.
+- Use **PNG** for UI screenshots and anything with text, **JPEG** for photographs.
+- Don't resize or compress before adding the file. That happens automatically.
+
+## Video
+
+### Self-hosted video
+
+Drop an `.mp4` in `public/videos/` and point `<Video>` at it. Always pass a `poster` — it is
+what readers see before pressing play, and its dimensions are what stop the page from shifting.
+
+```mdx
+<Video
+  src="/videos/demo/share-buttons-tour.mp4"
+  poster="/images/demo/video-poster.png"
+  caption="Turning on networks and saving — the whole flow in eight seconds."
+/>
+```
+
+<Video
+  src="/videos/demo/share-buttons-tour.mp4"
+  poster="/images/demo/video-poster.png"
+  caption="Turning on networks and saving — the whole flow in eight seconds."
+/>
+
+| Prop | Default | What it does |
+| --- | --- | --- |
+| `src` | — | One path, or an array of paths to offer several formats |
+| `poster` | none | Still frame shown before playback; also fixes the layout size |
+| `caption` | none | Label under the player |
+| `autoPlay` | `false` | Silent looping animation with no controls — see below |
+| `controls` | `true` | `false` hides the player controls |
+| `loop` / `muted` | `false` | Follow `autoPlay` unless you set them |
+| `ratio` | poster's, else `16 / 9` | Fallback aspect ratio |
+
+To offer WebM to browsers that prefer it, pass both files — the browser picks the first one it
+can play:
+
+```mdx
+<Video
+  src={["/videos/demo/tour.webm", "/videos/demo/tour.mp4"]}
+  poster="/images/demo/video-poster.png"
+/>
+```
+
+### Silent loops instead of GIFs
+
+For a short UI animation, `autoPlay` gives you a muted, looping, control-free clip — the same
+effect as a GIF at a fraction of the file size.
+
+```mdx
+<Video src="/videos/demo/share-buttons-tour.mp4" autoPlay caption="Toggling a network on." />
+```
+
+<Callout type="warning" title="Keep ambient clips short and silent">
+  Browsers only allow autoplay when a video is muted, and a long looping clip is distracting.
+  Keep these under about ten seconds, and use a normal player for anything a reader needs to
+  follow along with.
+</Callout>
+
+### YouTube
+
+Pass the id from the watch URL — for `youtube.com/watch?v=aqz-KE-bpKQ`, that is `aqz-KE-bpKQ`.
+
+```mdx
+<YouTube id="aqz-KE-bpKQ" title="Big Buck Bunny" caption="Optional caption." />
+```
+
+<YouTube
+  id="aqz-KE-bpKQ"
+  title="Big Buck Bunny — sample YouTube embed"
+  caption="Embeds are lazy-loaded and use the no-cookie domain, so nothing is set until playback starts."
+/>
+
+Add `start={90}` to begin part-way in.
+
+### Vimeo, Loom and other embeds
+
+`<Embed>` is the generic version — give it any embeddable URL, a `title`, and an aspect `ratio`
+if it isn't 16:9.
+
+```mdx
+<Embed src="https://player.vimeo.com/video/76979871" title="Product overview" />
+<Embed src="https://www.loom.com/embed/YOUR_ID" title="Bug walkthrough" />
+<Embed src="https://codesandbox.io/embed/YOUR_ID" title="Live example" ratio="4 / 3" />
+```
+
+The `title` is required — screen readers announce it in place of the frame's contents.
+
+## Which one should I use?
+
+| You want to show | Use |
+| --- | --- |
+| A screenshot | `![alt](/path.png "caption")` |
+| A diagram with no border | `<Figure frame={false} />` |
+| A short UI animation | `<Video autoPlay />` |
+| A walkthrough people will watch | `<Video>` with a poster, or `<YouTube>` |
+| A hosted video you don't own | `<YouTube>` or `<Embed>` |
+
+<Callout type="note" title="Self-hosted or YouTube?">
+  Self-hosted clips keep readers on the page with no third-party requests, but every byte ships
+  from your server — good for short, silent demos. Use YouTube or Vimeo for anything long, or
+  anything with narration you want captioned and searchable.
+</Callout>

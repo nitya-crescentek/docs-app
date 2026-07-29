@@ -1,0 +1,183 @@
+---
+title: Writing a new doc
+description: The authoring workflow — create an MDX file, add frontmatter, and the site wires up navigation, search and SEO for you.
+type: tutorial
+order: 2
+tags: [authoring, mdx, internal]
+date: 2026-07-28
+updated: 2026-07-28
+---
+
+Articles are plain MDX files on disk. There is no CMS and no database — you create a file, the
+site picks it up. This page is the full authoring reference.
+
+## Create the file
+
+Add an `.mdx` file inside the folder for its category:
+
+```txt
+content/
+├── categories.ts              # category list + descriptions
+├── getting-started/
+│   └── welcome.mdx
+└── wordpress-plugins/
+    └── installing-a-plugin.mdx   →  /docs/wordpress-plugins/installing-a-plugin
+```
+
+The folder name becomes the category segment and the file name becomes the URL slug, so
+`content/web-apps/team-roles.mdx` is served at `/docs/web-apps/team-roles`. Use lowercase,
+hyphenated file names — they are public URLs.
+
+## Add frontmatter
+
+Every article starts with a YAML block. Only `title` and `description` really matter; the rest
+have sensible defaults.
+
+```yaml title="content/wordpress-plugins/installing-a-plugin.mdx"
+---
+title: Installing a CodeSocials plugin
+description: Upload, activate and license any of our WordPress plugins in under five minutes.
+type: tutorial          # tutorial | guide | reference | changelog
+product: Share Buttons  # optional label shown on the card
+order: 1                # position within the category, lower first
+tags: [installation, wordpress]
+date: 2026-07-20        # first published
+updated: 2026-07-28     # last meaningful edit
+draft: false            # true hides it from the site everywhere
+---
+```
+
+<Callout type="warning" title="YAML needs a space after the colon">
+  `draft: true` works; `draft:true` is not valid YAML and the build will stop with an error
+  naming the file. The same applies to every other field.
+</Callout>
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `title` | file name, title-cased | Used in nav, cards, tab title and OG tags |
+| `description` | empty | Shown on cards and used as the meta description |
+| `type` | `guide` | Drives the coloured badge and the type filter |
+| `product` | none | Free text, e.g. a specific plugin name |
+| `order` | last | Controls sidebar and listing order |
+| `tags` | none | Searchable, shown at the foot of the article |
+| `draft` | `false` | Hides the article — see below |
+
+## Drafts
+
+`draft: true` removes an article completely: no page, no card, no sidebar entry, no search
+result, no sitemap line. That applies while you are running `npm run dev` too, so what you see
+locally matches the live site.
+
+To preview a draft while writing it, turn drafts on for your local server. Either put this in
+`.env.local`:
+
+```bash title=".env.local"
+SHOW_DRAFTS=1
+```
+
+…or set it for a single run:
+
+```bash
+# PowerShell
+$env:SHOW_DRAFTS=1; npm run dev
+
+# macOS / Linux
+SHOW_DRAFTS=1 npm run dev
+```
+
+Drafts then appear everywhere with a **Draft** badge so you can't mistake one for published
+work.
+
+<Callout type="note" title="A draft can never ship">
+  `SHOW_DRAFTS` is ignored in production builds. Even with it set in your environment,
+  `npm run build` drops every draft — so unfinished articles are safe to commit.
+</Callout>
+
+## Write the body
+
+Standard Markdown plus GitHub extensions (tables, task lists, strikethrough) all work.
+
+### Headings and the table of contents
+
+`##` and `###` headings are collected automatically into the **On this page** rail and given
+stable anchor ids. Start at `##` — the `#` level is reserved for the title from your
+frontmatter, so using it in the body creates a duplicate.
+
+### Code blocks
+
+Fenced blocks are syntax highlighted at build time. Add a `title` for a filename header, and
+`showLineNumbers` when line references matter.
+
+````md
+```php title="functions.php" showLineNumbers
+add_filter( 'codesocials_share_networks', function ( $networks ) {
+    unset( $networks['pinterest'] );
+    return $networks;
+} );
+```
+````
+
+Which renders as:
+
+```php title="functions.php" showLineNumbers
+add_filter( 'codesocials_share_networks', function ( $networks ) {
+    unset( $networks['pinterest'] );
+    return $networks;
+} );
+```
+
+### Callouts
+
+`Callout` is available in every article without importing it. It takes `type` of `note`, `tip`
+or `warning`, plus an optional `title`.
+
+```mdx
+<Callout type="warning" title="Back up first">
+  Always take a database backup before running the migration.
+</Callout>
+```
+
+<Callout type="warning" title="Back up first">
+  Always take a database backup before running the migration.
+</Callout>
+
+### Images and video
+
+Put media in `public/` and reference it with an absolute path. Local images are measured and
+optimised at build time, so this is all you need for a screenshot:
+
+```md
+![Plugin settings screen](/images/share-buttons-settings.png "Optional caption")
+```
+
+There are also `Figure`, `Video`, `YouTube` and `Embed` components for captions, self-hosted
+clips and third-party players — see [Embedding images and video](/docs/getting-started/images-and-video)
+for the full set with live examples.
+
+## Add a category
+
+To start a new product section, create the folder and register it in `content/categories.ts`:
+
+```ts title="content/categories.ts"
+{
+  slug: "mobile-apps",        // folder name and URL segment
+  title: "Mobile Apps",
+  description: "Setup and release guides for the CodeSocials mobile apps.",
+  icon: "app",                // plugin | app | website | rocket | book
+  order: 5,
+}
+```
+
+A folder without an entry still renders — it just falls back to a title derived from the folder
+name and sorts last.
+
+## Preview and publish
+
+```bash
+npm run dev     # http://localhost:3000
+npm run build   # production build, drops drafts
+```
+
+That is the whole loop. Navigation, the category listing, search, prev/next links, the sitemap
+and the meta tags are all derived from the files — there is nothing else to update when you add
+an article.
